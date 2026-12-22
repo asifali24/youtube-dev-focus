@@ -830,7 +830,8 @@
     hideEndscreen: true,
     hideComments: false,
     showStatusPill: true,
-    excludeGamingNoise: true
+    excludeGamingNoise: true,
+    blockAds: true
   };
 
   return {

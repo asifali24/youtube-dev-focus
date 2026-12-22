@@ -5,11 +5,21 @@
   "description": "Hides distracting videos on YouTube and shows only programming, computer science, and your custom learning topics.",
   "permissions": [
     "storage",
-    "activeTab"
+    "activeTab",
+    "declarativeNetRequest"
   ],
   "host_permissions": [
     "*://*.youtube.com/*"
   ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "youtube_ad_rules",
+        "enabled": true,
+        "path": "src/rules/youtube-ad-rules.json"
+      }
+    ]
+  },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -40,6 +50,7 @@
         "src/shared/matcher.js",
         "src/shared/storage.js",
         "src/content/dom-filter.js",
+        "src/content/ad-blocker.js",
         "src/content/content.js"
       ],
       "run_at": "document_start"

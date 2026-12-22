@@ -4,15 +4,18 @@
   const Matcher = globalThis.DevFocusMatcher;
   const Storage = globalThis.DevFocusStorage;
   const DomFilter = globalThis.DevFocusDomFilter;
+  const AdBlockerMod = globalThis.DevFocusAdBlocker;
 
   if (!Matcher || !Storage || !DomFilter) {
     return;
   }
 
+  const adBlocker = AdBlockerMod ? AdBlockerMod.createAdBlocker() : null;
   let currentSettings = Storage.normalizeSettings(null);
   let compiledMatcher = Matcher.compileMatcher(currentSettings);
-  let lastStats = { total: 0, shown: 0, hidden: 0, pending: 0, enabled: true };
+  let lastStats = { total: 0, shown: 0, hidden: 0, pending: 0, adsHidden: 0, adsSkipped: 0, enabled: true };
   let scanTimer = null;
+  let adPollTimer = null;
   let observer = null;
 
   function renderStatusPill(stats, settings) {
@@ -83,10 +86,38 @@
     }
   }
 
+  function runAdCheck() {
+    if (!adBlocker || !document.documentElement) {
+      return { adsHidden: 0, adsSkipped: 0, adPlaying: false };
+    }
+    return adBlocker.run(document, Boolean(currentSettings.enabled && currentSettings.blockAds));
+  }
+
+  function syncAdWatcher() {
+    const shouldPoll = Boolean(adBlocker && currentSettings.enabled && currentSettings.blockAds);
+    if (shouldPoll && adPollTimer === null) {
+      adPollTimer = setInterval(() => {
+        if (document.hidden) return;
+        adBlocker.handlePlayerAd(document, true);
+      }, 400);
+    } else if (!shouldPoll && adPollTimer !== null) {
+      clearInterval(adPollTimer);
+      adPollTimer = null;
+      if (adBlocker) {
+        adBlocker.handlePlayerAd(document, false);
+      }
+    }
+  }
+
   function runScan() {
     scanTimer = null;
     if (!document.documentElement) return;
-    lastStats = DomFilter.filterDocument(document, compiledMatcher);
+    const filterStats = DomFilter.filterDocument(document, compiledMatcher);
+    const adStats = runAdCheck();
+    lastStats = Object.assign({}, filterStats, {
+      adsHidden: adStats.adsHidden,
+      adsSkipped: adStats.adsSkipped
+    });
     renderStatusPill(lastStats, currentSettings);
     notifyBackgroundStats(lastStats);
   }
@@ -100,6 +131,7 @@
     currentSettings = Storage.normalizeSettings(nextSettings);
     compiledMatcher = Matcher.compileMatcher(currentSettings);
     DomFilter.applyDocumentClasses(document, currentSettings);
+    syncAdWatcher();
     runScan();
   }
 

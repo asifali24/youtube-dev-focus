@@ -90,7 +90,8 @@
       excludeGamingNoise:
         typeof src.excludeGamingNoise === 'boolean'
           ? src.excludeGamingNoise
-          : defaults.excludeGamingNoise
+          : defaults.excludeGamingNoise,
+      blockAds: typeof src.blockAds === 'boolean' ? src.blockAds : defaults.blockAds
     };
   }
 

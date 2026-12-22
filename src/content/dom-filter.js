@@ -135,13 +135,18 @@
     return Boolean(el.parentElement.closest(OUTER_CARD_SELECTOR));
   }
 
+  function isAdCard(cardEl) {
+    if (!cardEl || typeof cardEl.querySelector !== 'function') return false;
+    return Boolean(cardEl.querySelector('ytd-ad-slot-renderer, ytd-in-feed-ad-layout-renderer'));
+  }
+
   function collectVideoCards(rootNode, includeEndscreen) {
     if (!rootNode || typeof rootNode.querySelectorAll !== 'function') return [];
     const selector = includeEndscreen
       ? OUTER_CARD_SELECTOR + ', ' + ENDSCREEN_SELECTOR
       : OUTER_CARD_SELECTOR;
     const rawList = Array.from(rootNode.querySelectorAll(selector));
-    return rawList.filter((el) => !isNestedInsideOuterCard(el));
+    return rawList.filter((el) => !isNestedInsideOuterCard(el) && !isAdCard(el));
   }
 
   function applyDocumentClasses(doc, settings) {
@@ -150,6 +155,7 @@
     cl.toggle('devfocus-active', Boolean(settings.enabled));
     cl.toggle('devfocus-hide-shorts', Boolean(settings.enabled && settings.hideShorts));
     cl.toggle('devfocus-hide-comments', Boolean(settings.enabled && settings.hideComments));
+    cl.toggle('devfocus-block-ads', Boolean(settings.enabled && settings.blockAds));
   }
 
   function updateShortsShelves(doc, settings) {

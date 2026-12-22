@@ -40,8 +40,10 @@ test('every getElementById call in popup.js matches an existing id in popup.html
 test('service-worker.js initializes storage on install and updates badge on stats message', async () => {
   const storageData = {};
   const badgeCalls = [];
+  const dnrCalls = [];
   let installedListener = null;
   let messageListener = null;
+  let storageChangedListener = null;
 
   const sandbox = {
     globalThis: null,
@@ -63,8 +65,19 @@ test('service-worker.js initializes storage on install and updates badge on stat
           }
         },
         onChanged: {
-          addListener: () => {},
+          addListener: (fn) => {
+            storageChangedListener = fn;
+          },
           removeListener: () => {}
+        }
+      },
+      declarativeNetRequest: {
+        updateEnabledRulesets: (update, cb) => {
+          dnrCalls.push({
+            enableRulesetIds: Array.from(update.enableRulesetIds || []),
+            disableRulesetIds: Array.from(update.disableRulesetIds || [])
+          });
+          if (cb) cb();
         }
       },
       runtime: {
@@ -101,6 +114,21 @@ test('service-worker.js initializes storage on install and updates badge on stat
   await new Promise((r) => setTimeout(r, 20));
   assert.ok(storageData.devfocus_settings_v1, 'Expected default settings saved on install');
   assert.equal(storageData.devfocus_settings_v1.enabled, true);
+  assert.equal(storageData.devfocus_settings_v1.blockAds, true);
+  assert.deepEqual(dnrCalls[0], {
+    enableRulesetIds: ['youtube_ad_rules'],
+    disableRulesetIds: []
+  });
+
+  // Disabling blockAds disables the DNR ruleset
+  storageChangedListener(
+    { devfocus_settings_v1: { newValue: { enabled: true, blockAds: false } } },
+    'sync'
+  );
+  assert.deepEqual(dnrCalls[1], {
+    enableRulesetIds: [],
+    disableRulesetIds: ['youtube_ad_rules']
+  });
 
   // Trigger stats update with 14 hidden videos
   messageListener(
@@ -181,6 +209,8 @@ test('content.js loads cleanly in browser-like global context and responds to DE
     MutationObserver: MockMutationObserver,
     setTimeout,
     clearTimeout,
+    setInterval: () => 1,
+    clearInterval: () => {},
     console,
     chrome: {
       storage: {
@@ -217,6 +247,7 @@ test('content.js loads cleanly in browser-like global context and responds to DE
     'src/shared/matcher.js',
     'src/shared/storage.js',
     'src/content/dom-filter.js',
+    'src/content/ad-blocker.js',
     'src/content/content.js'
   ];
   for (const rel of scripts) {
@@ -226,6 +257,7 @@ test('content.js loads cleanly in browser-like global context and responds to DE
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(addedClasses.has('devfocus-active'), true);
   assert.equal(addedClasses.has('devfocus-hide-shorts'), true);
+  assert.equal(addedClasses.has('devfocus-block-ads'), true);
   assert.equal(typeof messageListener, 'function');
 
   let statsResponse = null;

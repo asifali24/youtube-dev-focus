@@ -1,10 +1,37 @@
 /* global importScripts, DevFocusStorage */
 importScripts('../shared/topics.js', '../shared/storage.js');
 
+const AD_RULESET_ID = 'youtube_ad_rules';
+
+function syncAdRuleset(settings) {
+  if (!chrome.declarativeNetRequest || !chrome.declarativeNetRequest.updateEnabledRulesets) {
+    return;
+  }
+  const shouldBlockAds = Boolean(settings && settings.enabled && settings.blockAds);
+  const update = shouldBlockAds
+    ? { enableRulesetIds: [AD_RULESET_ID], disableRulesetIds: [] }
+    : { enableRulesetIds: [], disableRulesetIds: [AD_RULESET_ID] };
+
+  chrome.declarativeNetRequest.updateEnabledRulesets(update, () => {
+    void chrome.runtime.lastError;
+  });
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   DevFocusStorage.loadSettings().then((settings) => {
+    syncAdRuleset(settings);
     return DevFocusStorage.saveSettings(settings);
   });
+});
+
+if (chrome.runtime.onStartup && chrome.runtime.onStartup.addListener) {
+  chrome.runtime.onStartup.addListener(() => {
+    DevFocusStorage.loadSettings().then(syncAdRuleset);
+  });
+}
+
+DevFocusStorage.onSettingsChanged((updatedSettings) => {
+  syncAdRuleset(updatedSettings);
 });
 
 chrome.runtime.onMessage.addListener((message, sender) => {

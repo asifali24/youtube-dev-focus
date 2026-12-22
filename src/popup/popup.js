@@ -38,6 +38,7 @@
     channelFeedback: document.getElementById('channel-feedback'),
     channelsList: document.getElementById('trusted-channels-list'),
     suggestedChannels: document.getElementById('suggested-channels'),
+    optBlockAds: document.getElementById('opt-block-ads'),
     optHideShorts: document.getElementById('opt-hide-shorts'),
     optHideEndscreen: document.getElementById('opt-hide-endscreen'),
     optHideComments: document.getElementById('opt-hide-comments'),
@@ -214,6 +215,7 @@
 
   function renderSettingsControls() {
     els.masterToggle.checked = Boolean(state.enabled);
+    els.optBlockAds.checked = Boolean(state.blockAds);
     els.optHideShorts.checked = Boolean(state.hideShorts);
     els.optHideEndscreen.checked = Boolean(state.hideEndscreen);
     els.optHideComments.checked = Boolean(state.hideComments);
@@ -327,6 +329,9 @@
     });
 
     // Focus settings switches
+    els.optBlockAds.addEventListener('change', () => {
+      persistAndRender(Object.assign({}, state, { blockAds: els.optBlockAds.checked }));
+    });
     els.optHideShorts.addEventListener('change', () => {
       persistAndRender(Object.assign({}, state, { hideShorts: els.optHideShorts.checked }));
     });

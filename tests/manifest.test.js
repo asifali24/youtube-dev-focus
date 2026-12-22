@@ -19,9 +19,15 @@ test('manifest.json is valid Manifest V3 and strictly scoped to youtube.com', ()
   assert.deepEqual(manifest.content_scripts[0].matches, ['*://*.youtube.com/*']);
 
   // Verify every referenced file exists
+  const dnrPaths =
+    manifest.declarative_net_request && Array.isArray(manifest.declarative_net_request.rule_resources)
+      ? manifest.declarative_net_request.rule_resources.map((r) => r.path)
+      : [];
+
   const filesToCheck = [
     manifest.action.default_popup,
     manifest.background.service_worker,
+    ...dnrPaths,
     ...manifest.content_scripts[0].css,
     ...manifest.content_scripts[0].js,
     ...Object.values(manifest.icons),
@@ -59,6 +65,7 @@ test('all source JavaScript files parse cleanly with zero syntax errors', () => 
     'src/shared/matcher.js',
     'src/shared/storage.js',
     'src/content/dom-filter.js',
+    'src/content/ad-blocker.js',
     'src/content/content.js',
     'src/background/service-worker.js',
     'src/popup/popup.js'

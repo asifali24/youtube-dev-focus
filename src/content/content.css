@@ -1,8 +1,31 @@
 /* DevFocus for YouTube - Content Styles */
 
 [data-devfocus-hidden="true"],
+[data-devfocus-ad-hidden="true"],
 [data-devfocus-empty-row="true"],
 [data-devfocus-empty-shelf="true"] {
+  display: none !important;
+}
+
+/* Pre-paint cosmetic YouTube ad hiding when blockAds is enabled */
+html.devfocus-active.devfocus-block-ads ytd-ad-slot-renderer,
+html.devfocus-active.devfocus-block-ads ytd-in-feed-ad-layout-renderer,
+html.devfocus-active.devfocus-block-ads ytd-promoted-sparkles-web-renderer,
+html.devfocus-active.devfocus-block-ads ytd-promoted-sparkles-text-search-renderer,
+html.devfocus-active.devfocus-block-ads ytd-display-ad-renderer,
+html.devfocus-active.devfocus-block-ads ytd-companion-slot-renderer,
+html.devfocus-active.devfocus-block-ads ytd-action-companion-ad-renderer,
+html.devfocus-active.devfocus-block-ads ytd-banner-promo-renderer,
+html.devfocus-active.devfocus-block-ads ytd-statement-banner-renderer,
+html.devfocus-active.devfocus-block-ads ytd-mealbar-promo-renderer,
+html.devfocus-active.devfocus-block-ads ytd-brand-video-shelf-renderer,
+html.devfocus-active.devfocus-block-ads ytd-primetime-promo-renderer,
+html.devfocus-active.devfocus-block-ads #masthead-ad,
+html.devfocus-active.devfocus-block-ads #player-ads,
+html.devfocus-active.devfocus-block-ads .ytp-ad-overlay-container,
+html.devfocus-active.devfocus-block-ads .ytp-ad-text-overlay,
+html.devfocus-active.devfocus-block-ads .ytp-ad-image-overlay,
+html.devfocus-active.devfocus-block-ads ytd-rich-item-renderer:has(ytd-ad-slot-renderer) {
   display: none !important;
 }
 
