@@ -134,6 +134,47 @@ test('falls back to 16x speed when ad duration is NaN and restores cleanly if di
   assert.equal(video.playbackRate, 1);
 });
 
+test('run() tracks total adsBlocked across unique cosmetic ads and skipped video ads without double-counting', () => {
+  const blocker = AdBlocker.createAdBlocker();
+
+  const adSlot1 = makeNode('ytd-ad-slot-renderer');
+  const adSlot2 = makeNode('ytd-display-ad-renderer');
+  const video = { muted: false, playbackRate: 1, duration: 15, currentTime: 0 };
+  const player = makeNode('div', { classes: ['html5-video-player', 'ad-showing'] });
+  player.querySelector = (sel) => (sel === 'video' ? video : null);
+
+  let currentAdNodes = [adSlot1, adSlot2];
+  const doc = {
+    querySelector: (sel) => (sel === '#movie_player' ? player : null),
+    querySelectorAll: (sel) => {
+      if (sel === '[data-devfocus-ad-hidden="true"]') {
+        return currentAdNodes.filter((n) => n.getAttribute('data-devfocus-ad-hidden') === 'true');
+      }
+      return currentAdNodes;
+    }
+  };
+
+  // First scan: 2 cosmetic ads + 1 skipped video ad = 3 total adsBlocked
+  const r1 = blocker.run(doc, true);
+  assert.equal(r1.adsHidden, 2);
+  assert.equal(r1.adsSkipped, 1);
+  assert.equal(r1.adsBlocked, 3);
+
+  // Re-scan same nodes: must NOT double-count
+  const r2 = blocker.run(doc, true);
+  assert.equal(r2.adsBlocked, 3);
+
+  // New ad card loads on scroll -> increments by 1
+  const adSlot3 = makeNode('ytd-ad-slot-renderer');
+  currentAdNodes = [adSlot1, adSlot2, adSlot3];
+  const r3 = blocker.run(doc, true);
+  assert.equal(r3.adsBlocked, 4);
+
+  // When blocker is OFF -> reports 0 blocked
+  const rOff = blocker.run(doc, false);
+  assert.equal(rOff.adsBlocked, 0);
+});
+
 test('youtube-ad-rules.json contains valid YouTube-only declarativeNetRequest rules', () => {
   const rulesPath = path.resolve(__dirname, '../src/rules/youtube-ad-rules.json');
   const rules = JSON.parse(fs.readFileSync(rulesPath, 'utf8'));

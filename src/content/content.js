@@ -13,7 +13,16 @@
   const adBlocker = AdBlockerMod ? AdBlockerMod.createAdBlocker() : null;
   let currentSettings = Storage.normalizeSettings(null);
   let compiledMatcher = Matcher.compileMatcher(currentSettings);
-  let lastStats = { total: 0, shown: 0, hidden: 0, pending: 0, adsHidden: 0, adsSkipped: 0, enabled: true };
+  let lastStats = {
+    total: 0,
+    shown: 0,
+    hidden: 0,
+    pending: 0,
+    adsHidden: 0,
+    adsSkipped: 0,
+    adsBlocked: 0,
+    enabled: true
+  };
   let scanTimer = null;
   let adPollTimer = null;
   let observer = null;
@@ -63,12 +72,16 @@
       textEl.textContent = 'DevFocus · Paused';
       btnEl.textContent = 'Resume';
     } else {
+      const adsPart = settings.blockAds
+        ? ' · <strong>' + (stats.adsBlocked || 0) + '</strong> ads'
+        : '';
       textEl.innerHTML =
         'DevFocus · <strong>' +
         stats.hidden +
         '</strong> hidden · ' +
         stats.shown +
-        ' dev';
+        ' dev' +
+        adsPart;
       btnEl.textContent = 'Pause';
     }
   }
@@ -88,7 +101,7 @@
 
   function runAdCheck() {
     if (!adBlocker || !document.documentElement) {
-      return { adsHidden: 0, adsSkipped: 0, adPlaying: false };
+      return { adsHidden: 0, adsSkipped: 0, adsBlocked: 0, adPlaying: false };
     }
     return adBlocker.run(document, Boolean(currentSettings.enabled && currentSettings.blockAds));
   }
@@ -98,7 +111,16 @@
     if (shouldPoll && adPollTimer === null) {
       adPollTimer = setInterval(() => {
         if (document.hidden) return;
-        adBlocker.handlePlayerAd(document, true);
+        const prevSkipped = lastStats.adsSkipped || 0;
+        const res = adBlocker.handlePlayerAd(document, true);
+        if (res.adsSkipped !== prevSkipped) {
+          const adTotals = adBlocker.getStats();
+          lastStats = Object.assign({}, lastStats, {
+            adsSkipped: adTotals.adsSkipped,
+            adsBlocked: adTotals.adsBlocked
+          });
+          renderStatusPill(lastStats, currentSettings);
+        }
       }, 400);
     } else if (!shouldPoll && adPollTimer !== null) {
       clearInterval(adPollTimer);
@@ -116,7 +138,8 @@
     const adStats = runAdCheck();
     lastStats = Object.assign({}, filterStats, {
       adsHidden: adStats.adsHidden,
-      adsSkipped: adStats.adsSkipped
+      adsSkipped: adStats.adsSkipped,
+      adsBlocked: adStats.adsBlocked
     });
     renderStatusPill(lastStats, currentSettings);
     notifyBackgroundStats(lastStats);

@@ -47,6 +47,8 @@
     let savedMuted = false;
     let savedPlaybackRate = 1;
     let adsSkipped = 0;
+    let cosmeticAdsBlocked = 0;
+    const seenAdElements = new WeakSet();
 
     function hideCosmeticAds(doc, enabled) {
       if (!doc || typeof doc.querySelectorAll !== 'function') return 0;
@@ -69,6 +71,10 @@
         const target = outerCard || node;
         target.setAttribute('data-devfocus-ad-hidden', 'true');
         hiddenTargets.add(target);
+        if (!seenAdElements.has(target)) {
+          seenAdElements.add(target);
+          cosmeticAdsBlocked += 1;
+        }
       }
 
       return hiddenTargets.size;
@@ -168,9 +174,11 @@
     function run(doc, enabled) {
       const adsHidden = hideCosmeticAds(doc, enabled);
       const playerState = handlePlayerAd(doc, enabled);
+      const adsBlocked = enabled ? cosmeticAdsBlocked + playerState.adsSkipped : 0;
       return {
         adsHidden,
         adsSkipped: playerState.adsSkipped,
+        adsBlocked,
         adPlaying: playerState.adPlaying
       };
     }
@@ -179,7 +187,12 @@
       hideCosmeticAds,
       handlePlayerAd,
       run,
-      getStats: () => ({ adsSkipped, inAdSession })
+      getStats: () => ({
+        adsSkipped,
+        cosmeticAdsBlocked,
+        adsBlocked: cosmeticAdsBlocked + adsSkipped,
+        inAdSession
+      })
     };
   }
 

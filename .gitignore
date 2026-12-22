@@ -3,4 +3,6 @@ node_modules/
 dist/
 *.zip
 LOCAL_NOTES.md
+_metadata/
+
 

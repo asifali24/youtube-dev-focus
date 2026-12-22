@@ -22,6 +22,9 @@
     masterToggle: document.getElementById('master-toggle'),
     statHidden: document.getElementById('stat-hidden'),
     statShown: document.getElementById('stat-shown'),
+    statAds: document.getElementById('stat-ads'),
+    statAdsWrap: document.getElementById('stat-ads-wrap'),
+    statAdsDivider: document.getElementById('stat-ads-divider'),
     statTopics: document.getElementById('stat-topics'),
     customCount: document.getElementById('custom-count'),
     customForm: document.getElementById('custom-topic-form'),
@@ -225,6 +228,9 @@
 
   function render() {
     els.statTopics.textContent = String(countActiveTopics(state));
+    const showAdsStat = Boolean(state.blockAds);
+    els.statAdsWrap.classList.toggle('stat-hidden', !showAdsStat);
+    els.statAdsDivider.classList.toggle('stat-hidden', !showAdsStat);
     renderSettingsControls();
     renderCustomTopics();
     renderBuiltinTopics();
@@ -241,6 +247,7 @@
       if (tab.url && !isYouTube) {
         els.statHidden.textContent = '--';
         els.statShown.textContent = '--';
+        els.statAds.textContent = '--';
         els.footerStatus.innerHTML = 'Open <strong>youtube.com</strong> to filter videos';
         return;
       }
@@ -249,12 +256,14 @@
         if (chrome.runtime && chrome.runtime.lastError) {
           els.statHidden.textContent = '--';
           els.statShown.textContent = '--';
+          els.statAds.textContent = '--';
           els.footerStatus.innerHTML = 'Reload <strong>youtube.com</strong> tab to attach filter';
           return;
         }
         if (response && response.stats) {
           els.statHidden.textContent = String(response.stats.hidden || 0);
           els.statShown.textContent = String(response.stats.shown || 0);
+          els.statAds.textContent = String(response.stats.adsBlocked || 0);
           els.footerStatus.innerHTML = state.enabled
             ? 'Active on <strong>youtube.com</strong> · Live filtering'
             : 'Paused on <strong>youtube.com</strong>';

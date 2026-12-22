@@ -94,7 +94,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  min-width: 80px;
+  min-width: 62px;
 }
 
 .stat-value {
@@ -105,6 +105,14 @@ body {
 
 .stat-value.accent {
   color: var(--accent);
+}
+
+.stat-value.green {
+  color: var(--green);
+}
+
+.stat-hidden {
+  display: none !important;
 }
 
 .stat-label {
