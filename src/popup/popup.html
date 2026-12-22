@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevFocus for YouTube</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">&lt;/&gt;</div>
+        <div>
+          <h1 class="brand-title">DevFocus</h1>
+          <p class="brand-sub">YouTube Programming Filter</p>
+        </div>
+      </div>
+      <label class="switch" title="Enable or pause YouTube filtering">
+        <input type="checkbox" id="master-toggle" checked />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="stats-bar" id="stats-bar" aria-live="polite">
+      <div class="stat-item">
+        <span class="stat-value" id="stat-hidden">--</span>
+        <span class="stat-label">Hidden</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value accent" id="stat-shown">--</span>
+        <span class="stat-label">Dev Shown</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value" id="stat-topics">15</span>
+        <span class="stat-label">Active Topics</span>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="topics">
+        Topics
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="channels">
+        Channels
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="settings">
+        Settings
+      </button>
+    </nav>
+
+    <main class="content">
+      <!-- TOPICS TAB -->
+      <section class="tab-panel active" id="panel-topics" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2>Custom Topics</h2>
+            <span class="badge" id="custom-count">0</span>
+          </div>
+          <p class="hint">Add your own topics (comma-separated supported). Updates YouTube live.</p>
+          <form class="input-row" id="custom-topic-form">
+            <input
+              type="text"
+              id="custom-topic-input"
+              placeholder="e.g. Kafka, Razorpay, gRPC, Solidity"
+              maxlength="180"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-primary">Add</button>
+          </form>
+          <div class="feedback" id="custom-topic-feedback" aria-live="polite"></div>
+
+          <div class="chip-list" id="custom-topics-list"></div>
+
+          <div class="suggestions-wrap" id="suggestions-wrap">
+            <span class="suggestions-label">Quick add:</span>
+            <div class="suggestion-chips" id="suggested-topics"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Built-in Programming Topics</h2>
+            <div class="head-actions">
+              <button type="button" class="link-btn" id="btn-enable-all">All</button>
+              <span class="sep">·</span>
+              <button type="button" class="link-btn" id="btn-disable-all">None</button>
+            </div>
+          </div>
+          <div class="builtin-grid" id="builtin-topics-grid"></div>
+        </div>
+      </section>
+
+      <!-- CHANNELS TAB -->
+      <section class="tab-panel" id="panel-channels" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2>Trusted Channels</h2>
+            <span class="badge" id="channels-count">0</span>
+          </div>
+          <p class="hint">
+            Always show videos from these YouTube channels regardless of video title keywords.
+          </p>
+          <form class="input-row" id="channel-form">
+            <input
+              type="text"
+              id="channel-input"
+              placeholder="e.g. ByteByteGo, NeetCode, Telusko"
+              maxlength="80"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-primary">Add</button>
+          </form>
+          <div class="feedback" id="channel-feedback" aria-live="polite"></div>
+          <div class="chip-list" id="trusted-channels-list"></div>
+
+          <div class="suggestions-wrap">
+            <span class="suggestions-label">Popular dev channels:</span>
+            <div class="suggestion-chips" id="suggested-channels"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section class="tab-panel" id="panel-settings" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2>Focus Controls</h2>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Hide YouTube Shorts</div>
+              <div class="setting-desc">Removes Shorts shelves and short-form video cards</div>
+            </div>
+            <label class="switch small">
+              <input type="checkbox" id="opt-hide-shorts" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Filter endscreen tiles</div>
+              <div class="setting-desc">Hide distracting video recommendations after playback</div>
+            </div>
+            <label class="switch small">
+              <input type="checkbox" id="opt-hide-endscreen" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Hide comments section</div>
+              <div class="setting-desc">Extra deep-focus mode on video watch pages</div>
+            </div>
+            <label class="switch small">
+              <input type="checkbox" id="opt-hide-comments" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Show floating status pill</div>
+              <div class="setting-desc">Display hidden/shown counter with quick pause on YouTube</div>
+            </div>
+            <label class="switch small">
+              <input type="checkbox" id="opt-show-pill" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Block gaming false positives</div>
+              <div class="setting-desc">Excludes Minecraft Java, Rust Raid, Taylor Swift, etc.</div>
+            </div>
+            <label class="switch small">
+              <input type="checkbox" id="opt-exclude-noise" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-footer">
+            <button type="button" class="btn-danger-outline" id="btn-reset">
+              Reset to Defaults
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="footer-status">
+      Only active on <strong>youtube.com</strong>
+    </footer>
+  </div>
+
+  <script src="../shared/topics.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

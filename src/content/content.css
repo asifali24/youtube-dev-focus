@@ -1,0 +1,93 @@
+/* DevFocus for YouTube - Content Styles */
+
+[data-devfocus-hidden="true"],
+[data-devfocus-empty-row="true"],
+[data-devfocus-empty-shelf="true"] {
+  display: none !important;
+}
+
+/* Immediate pre-paint Shorts shelf hiding when hideShorts is enabled */
+html.devfocus-active.devfocus-hide-shorts ytd-reel-shelf-renderer,
+html.devfocus-active.devfocus-hide-shorts ytd-rich-shelf-renderer[is-shorts],
+html.devfocus-active.devfocus-hide-shorts ytm-shorts-lockup-view-model,
+html.devfocus-active.devfocus-hide-shorts ytm-shorts-lockup-view-model-v2,
+html.devfocus-active.devfocus-hide-shorts ytd-reel-item-renderer {
+  display: none !important;
+}
+
+/* Optional distraction-free comment hiding */
+html.devfocus-active.devfocus-hide-comments ytd-comments#comments {
+  display: none !important;
+}
+
+/* Floating minimal status pill */
+#devfocus-status-pill {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  user-select: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#devfocus-status-pill:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+#devfocus-status-pill .devfocus-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+  flex-shrink: 0;
+}
+
+#devfocus-status-pill.devfocus-paused .devfocus-dot {
+  background: #94a3b8;
+  box-shadow: none;
+}
+
+#devfocus-status-pill .devfocus-text {
+  color: #e2e8f0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#devfocus-status-pill .devfocus-text strong {
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+#devfocus-status-pill .devfocus-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f1f5f9;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#devfocus-status-pill .devfocus-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.6);
+}
