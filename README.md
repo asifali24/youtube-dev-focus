@@ -25,6 +25,26 @@ A Manifest V3 Chrome extension that runs **only on YouTube (`youtube.com`)**, hi
 - **Smart False-Positive Prevention**: Boundary-aware matching handles symbols like `C++20`, `C#`, `.NET`, `HTTP/3`, and `Spring-Boot`, while blocking noisy collisions like *"My Parents React to..."*, *"Minecraft Java Edition"*, *"Taylor Swift"*, and *"Rust Raid"*.
 - **Focus Controls**: Hide YouTube Shorts, filter video endscreen recommendations, optionally hide comments, and pause/resume anytime from the popup or floating status pill.
 
+## How to Install in Chrome
+
+1. **Download the code** (clone or download ZIP from GitHub):
+   ```bash
+   git clone https://github.com/asifali24/youtube-dev-focus.git
+   ```
+2. Open Chrome and navigate to `chrome://extensions`.
+3. Turn on **Developer mode** (toggle in the top-right corner).
+4. Click **Load unpacked**.
+5. Select the cloned/unzipped folder (e.g., `/path/to/youtube-dev-focus`).
+6. Pin **DevFocus for YouTube** to your Chrome toolbar and open `https://www.youtube.com`.
+
+## Optional: Built-in Ad Blocker Branch
+
+Need a built-in YouTube ad blocker as well (sponsored card removal, YouTube-only ad request blocking, auto-skip video ads, and a live **Ads Blocked** counter)? Switch to or clone the dedicated [`feature/ad-blocker`](https://github.com/asifali24/youtube-dev-focus/tree/feature/ad-blocker) branch:
+
+```bash
+git clone -b feature/ad-blocker https://github.com/asifali24/youtube-dev-focus.git
+```
+
 ## License
 
 Copyright (c) 2026 Asif Ali. **All Rights Reserved.**  
