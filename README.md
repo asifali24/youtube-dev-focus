@@ -24,6 +24,23 @@ A Manifest V3 Chrome extension that runs **only on YouTube (`youtube.com`)**, hi
 - **Trusted Channels Whitelist**: Whitelist favorite programming channels so all their videos show regardless of title wording.
 - **Smart False-Positive Prevention**: Boundary-aware matching handles symbols like `C++20`, `C#`, `.NET`, `HTTP/3`, and `Spring-Boot`, while blocking noisy collisions like *"My Parents React to..."*, *"Minecraft Java Edition"*, *"Taylor Swift"*, and *"Rust Raid"*.
 - **Focus Controls**: Hide YouTube Shorts, filter video endscreen recommendations, optionally hide comments, and pause/resume anytime from the popup or floating status pill.
+- **Built-in YouTube Ad Blocker** *(toggleable in Settings)*: Hides sponsored feed cards & banners, blocks YouTube-only ad requests, auto-skips video ads, and displays a live **Ads Blocked** counter when enabled.
+
+## How to Install in Chrome
+
+1. **Download the code** (clone or download ZIP from GitHub):
+   ```bash
+   git clone https://github.com/asifali24/youtube-dev-focus.git
+   ```
+   *(Or to use the version with the built-in ad blocker:)*
+   ```bash
+   git clone -b feature/ad-blocker https://github.com/asifali24/youtube-dev-focus.git
+   ```
+2. Open Chrome and navigate to `chrome://extensions`.
+3. Turn on **Developer mode** (toggle in the top-right corner).
+4. Click **Load unpacked**.
+5. Select the cloned/unzipped folder (e.g., `/path/to/youtube-dev-focus`).
+6. Pin **DevFocus for YouTube** to your Chrome toolbar and open `https://www.youtube.com`.
 
 ## License
 
